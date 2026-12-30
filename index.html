@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>який ти рядок з пісні пекло</title>
+<style>
+:root{--bg:#090909;--panel:#151515;--orange:#ff6a00;--muted:#999;--white:#f4f1ed}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#281306 0%,#090909 55%);color:var(--white);font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+main{width:min(760px,100%);min-height:580px;display:flex;flex-direction:column;justify-content:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px;color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;gap:12px}
+.music{border:1px solid #39312c;background:#15110e;color:#f4f1ed;border-radius:30px;padding:10px 15px;font-size:12px}
+h1{font-size:clamp(36px,8vw,66px);line-height:.98;letter-spacing:-3px;text-transform:uppercase;margin:0 0 18px;font-weight:900}h1 span{color:var(--orange)}
+.sub{color:#aaa;line-height:1.7;font-size:14px;max-width:520px}
+.screen{display:none;animation:appear .3s ease}.screen.active{display:block}@keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.tag{color:var(--orange);font-size:11px;letter-spacing:3px;font-weight:bold;margin-bottom:18px}
+.primary{margin-top:28px;background:var(--orange);color:#090909;border:0;border-radius:10px;padding:16px 22px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.panel{background:var(--panel);border:1px solid #292929;border-radius:17px;padding:25px}
+.meta{display:flex;justify-content:space-between;color:#999;font-size:12px;margin-bottom:12px}
+.track{height:5px;background:#292929;border-radius:9px;overflow:hidden;margin-bottom:30px}.fill{height:100%;width:0;background:var(--orange);transition:width .2s}
+.question{font-size:clamp(20px,4vw,28px);line-height:1.35;font-weight:700;margin:0 0 24px}
+.answers{display:grid;gap:11px}.answer{width:100%;text-align:left;background:#202020;color:#eee;border:1px solid #383838;border-radius:10px;padding:15px 17px;font-size:15px;line-height:1.45;cursor:pointer;transition:.15s}
+.answer:hover,.answer:focus-visible{border-color:var(--orange);background:#29190f;outline:none}
+.result{text-align:center}.resultline{white-space:pre-line;color:var(--orange);font-size:clamp(26px,6vw,43px);font-weight:900;line-height:1.3;margin:30px 0}
+.small{color:#777;font-size:11px;letter-spacing:2px}
+@media(max-width:520px){body{padding:17px}main{min-height:calc(100vh - 34px)}.panel{padding:19px}.top{font-size:10px}.answer{font-size:14px}}
+</style>
+</head>
+<body><main>
+<div class="top"><span>пекло / тест</span><button class="music" id="musicBtn" type="button">♫ музика недоступна</button></div>
+<section class="screen active" id="intro"><div class="tag">15 ЗАПИТАНЬ · 8 РЕЗУЛЬТАТІВ</div><h1>який ти рядок з пісні <span>пекло</span></h1><p class="sub">обирай те, що найбільше схоже на тебе. не думай над відповідями занадто довго — перша реакція часто найцікавіша.</p><button class="primary" id="begin">почати тест →</button></section>
+<section class="screen" id="quiz"><div class="meta"><span id="qnum">питання 1 / 15</span><span>ОБИРАЙ ВІДПОВІДЬ</span></div><div class="track"><div class="fill" id="progress"></div></div><div class="panel"><h2 class="question" id="question"></h2><div class="answers" id="answers"></div></div></section>
+<section class="screen result" id="result"><div class="tag">ТВІЙ РЕЗУЛЬТАТ</div><div class="small">ЯКИЙ ТИ РЯДОК З ПІСНІ «ПЕКЛО»</div><div class="resultline" id="resultLine"></div><button class="primary" id="restart">пройти ще раз ↻</button></section>
+</main>
+<script>
+const questions = [
+["Ти опинився в незнайомому місті о третій ночі. Що робиш?",["Іду куди очі бачать — розберусь дорогою.","Шукаю тихе місце й спостерігаю за всім.","Пишу людині, якій давно хотів щось сказати.","Просто стою й думаю, як сюди взагалі потрапив."]],
+["Який звук найкраще описує твій внутрішній стан?",["Гітарний фідбек, який ніяк не закінчується.","Дощ по підвіконню.","Гучний сміх у зовсім недоречний момент.","Тиша після дуже гучної сварки."]],
+["Тобі кажуть: «Ти надто багато думаєш». Твоя реакція?",["«А ти надто мало».","Мовчу, але потім прокручую це в голові.","Переводжу все в жарт.","Погоджуюсь і роблю щось спонтанне."]],
+["Якби можна було залишити собі один момент назавжди, який би це був?",["Коли всі свої поруч і нікуди не поспішають.","Коли нарешті наважився зробити те, чого боявся.","Коли хтось зрозумів мене без пояснень.","Коли було байдуже на все, крім музики."]],
+["Що найважче пробачити?",["Байдужість.","Брехню, навіть маленьку.","Коли тебе не чують.","Коли людина обіцяє й не приходить."]],
+["Ти знаходиш стару записку без підпису. Що робиш?",["Намагаюсь вгадати автора.","Залишаю собі, навіть не знаючи чому.","Викидаю — минуле хай буде минулим.","Перечитую її десять разів і вигадую сюжет."]],
+["Яка роль у компанії тобі ближча?",["Той, хто помічає, коли комусь не окей.","Той, хто пропонує найдикіші ідеї.","Той, хто слухає і рідко втручається.","Той, хто рятує ситуацію дурним жартом."]],
+["Що ти зробиш, якщо план на день раптово зірвався?",["Знайду інший план за дві хвилини.","Мені треба трохи часу, щоб це прийняти.","Та й добре, може, так навіть краще.","Піду туди, куди давно хотів, але відкладав."]],
+["Який подарунок зачепив би тебе найбільше?",["Річ, яку я колись випадково згадав.","Лист, написаний від руки.","Квиток на спонтанну пригоду.","Пісня, яку хтось присвятив саме мені."]],
+["Тобі треба описати себе одним предметом. Що обереш?",["Пластир у кишені.","Розбита фотокамера.","Запальничка, що давно не працює.","Старий плеєр з одним улюбленим альбомом."]],
+["Яку фразу ти найчастіше не вимовляєш уголос?",["«Мені не байдуже».","«Я втомився все контролювати».","«Не йди поки».","«Я вже давно все зрозумів»."]],
+["Що для тебе страшніше?",["Втратити себе, намагаючись утримати когось.","Застрягнути в житті, яке не обирав.","Бути неправильно зрозумілим.","Зрозуміти, що момент уже минув."]],
+["Тобі дали можливість стерти один спогад. Ти…",["Не стираю — навіть погане мене чомусь навчило.","Довго вагаюсь, а потім відмовляюсь.","Стираю те, що досі заважає рухатись.","Сміюсь: та хто взагалі знає, як це працює?"]],
+["Яка сцена з фільму тобі ближча?",["Двоє людей мовчать, але все зрозуміло.","Герой іде проти всіх, хоча шансів майже немає.","Хтось повертається, коли його вже не чекали.","Персонаж дивиться у вікно автобуса під музику."]],
+["Якби твоє життя мало фінальний кадр сьогодні, що було б у ньому?",["Я поруч із тими, кого люблю.","Я нарешті роблю щось тільки для себе.","Я йду вперед, не озираючись.","Я слухаю улюблену пісню, поки місто засинає."]]
+];
+const outcomes = [
+"Прошу дай мені можливість\nЗабинтувати мої рани",
+"Просто дай мені дивитись\nЯк ти нищиш мої плани",
+"Я не назву це любов'ю\nНам не личать ніжні фрази",
+"Та попрошу тебе залишитись\nХоч на кілька хвилин п'яним",
+"Рай — це всього лиш для наївних вигадка",
+"А пекло — це там, де ми вдвох мовчим",
+"Забери мене в нікуди\nМи згоримо удвох, нас не забудуть",
+"Ти знаєш, я люблю тебе сильно\nХоч ти й не просив"
+];
+const map = [
+[0,1,2,3,4,5,6,7],[5,4,3,2,1,0,7,6],[2,5,1,7,0,3,4,6],
+[6,3,7,0,5,2,1,4],[0,2,5,1,7,4,3,6],[1,5,4,2,0,7,6,3],
+[7,6,3,0,2,1,5,4],[3,0,6,7,1,5,2,4],[0,7,6,2,3,5,1,4],
+[4,1,5,3,2,6,7,0],[7,2,0,5,3,1,6,4],[6,4,1,5,0,2,3,7],
+[5,0,2,7,4,3,1,6],[5,6,7,1,2,0,4,3],[6,7,0,3,5,2,1,4]
+];
+let current=0,scores=Array(8).fill(0);
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function render(){
+ $('qnum').textContent=`питання ${current+1} / ${questions.length}`;
+ $('progress').style.width=`${current/questions.length*100}%`;
+ $('question').textContent=questions[current][0];$('answers').innerHTML='';
+ questions[current][1].forEach((label,i)=>{const b=document.createElement('button');b.className='answer';b.type='button';b.textContent=label;b.addEventListener('click',()=>{scores[map[current][i]]++;current++;if(current<questions.length)render();else finish()});$('answers').appendChild(b)});
+}
+function finish(){const best=scores.indexOf(Math.max(...scores));$('resultLine').textContent=outcomes[best];$('progress').style.width='100%';show('result')}
+$('begin').addEventListener('click',()=>{current=0;scores=Array(8).fill(0);show('quiz');render()});
+$('restart').addEventListener('click',()=>{current=0;scores=Array(8).fill(0);show('intro')});
+</script></body></html>
